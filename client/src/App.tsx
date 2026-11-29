@@ -1,4 +1,4 @@
-import type { JSX } from "react";
+import { useEffect, useRef, useSyncExternalStore, type JSX } from "react";
 import {
   UsersIcon,
   ClipboardTextIcon,
@@ -11,6 +11,8 @@ import type { Icon } from "@phosphor-icons/react";
 import MothballSVG from "./assets/favicon.svg";
 import BgImage from "./assets/dddepth-061.jpg";
 import PearlImage from "./assets/dddepth-063.jpg";
+import DemoVideo from "./assets/how-it-works-demo.mp4";
+import DemoPoster from "./assets/how-it-works-poster.jpg";
 import { Link } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
@@ -60,29 +62,6 @@ const previewCounts = [
   { label: "To upload", count: 3 },
   { label: "Listed", count: 4 },
   { label: "Sold", count: 1 },
-];
-
-const feed = [
-  {
-    initial: "C",
-    who: "Caitlyn",
-    what: "listed Green wool coat",
-    when: "2 min ago",
-  },
-  {
-    initial: "V",
-    who: "Viktor",
-    what: "added Black ankle boots",
-    when: "1 hr ago",
-  },
-  {
-    initial: "V",
-    who: "Viktor",
-    what: "marked Cream knit sweater as sold",
-    when: "Yesterday",
-  },
-  { initial: "C", who: "Caitlyn", what: "joined the closet", when: "Mon" },
-  { initial: "V", who: "Viktor", what: "created the closet", when: "Mon" },
 ];
 
 const faqs = [
@@ -184,40 +163,65 @@ function ClosetPreview(): JSX.Element {
   );
 }
 
-function ActivityPreview(): JSX.Element {
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(callback: () => void) {
+  const media = window.matchMedia(reducedMotionQuery);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches;
+}
+
+function DemoPreview(): JSX.Element {
+  const reducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    prefersReducedMotion,
+    () => false,
+  );
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const element = video.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) element.play().catch(() => undefined);
+        else element.pause();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
   return (
     <div
-      aria-hidden="true"
-      className="flex justify-center overflow-hidden rounded-[32px] border border-plum/10 bg-lavender/60 bg-cover bg-center px-7 pt-7 bg-blend-overlay md:rounded-[40px] md:px-10 md:pt-10"
+      className="flex justify-center rounded-[32px] border border-plum/10 bg-lavender/60 bg-cover bg-center p-7 bg-blend-overlay md:rounded-[40px] md:p-10"
       style={{ backgroundImage: `url(${BgImage})` }}
     >
-      <div
-        className={`flex w-full max-w-72 flex-col gap-2.5 rounded-t-[34px] bg-white px-4 pt-5 ${glowRing}`}
-      >
-        <p className="px-1 pb-1 font-fredoka text-xl font-medium">Activity</p>
-        {feed.map(({ initial, who, what, when }, index) => (
-          <div
-            key={`${who}-${what}`}
-            className={`flex items-center gap-2.5 rounded-2xl border border-plum/10 p-2.5 ${
-              index > 2 ? "hidden md:flex" : ""
-            }`}
-          >
-            <span
-              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white ${
-                initial === "C" ? "bg-lilac" : "bg-plum"
-              }`}
-            >
-              {initial}
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm leading-snug">
-                <b>{who}</b> {what}
-              </p>
-              <p className="text-[11px] text-plum/60">{when}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+      {reducedMotion ? (
+        <img
+          src={DemoPoster}
+          alt="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
+          className={`aspect-[390/844] w-full max-w-72 rounded-[34px] bg-white object-cover ${glowRing}`}
+        />
+      ) : (
+        <video
+          ref={video}
+          src={DemoVideo}
+          poster={DemoPoster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-label="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
+          className={`aspect-[390/844] w-full max-w-72 rounded-[34px] bg-white object-cover ${glowRing}`}
+        />
+      )}
     </div>
   );
 }
@@ -330,7 +334,7 @@ export default function App(): JSX.Element {
               ))}
             </ol>
           </div>
-          <ActivityPreview />
+          <DemoPreview />
         </section>
 
         <section
