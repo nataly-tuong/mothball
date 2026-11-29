@@ -4,6 +4,9 @@ import {
   ClipboardTextIcon,
   ToggleRightIcon,
   CoatHangerIcon,
+  ClockCounterClockwiseIcon,
+  MagnifyingGlassIcon,
+  CaretDownIcon,
   PlusIcon,
   MinusIcon,
 } from "@phosphor-icons/react";
@@ -11,6 +14,7 @@ import type { Icon } from "@phosphor-icons/react";
 import MothballSVG from "./assets/favicon.svg";
 import BgImage from "./assets/dddepth-061.jpg";
 import PearlImage from "./assets/dddepth-063.jpg";
+import ShellImage from "./assets/dddepth-267.jpg";
 import DemoVideo from "./assets/how-it-works-demo.mp4";
 import DemoPoster from "./assets/how-it-works-poster.jpg";
 import HeroVideoWebm from "./assets/hero-demo.webm";
@@ -37,33 +41,72 @@ const steps: { title: string; text: string; Icon: Icon }[] = [
   },
 ];
 
-type PreviewStatus = "listed" | "upload" | "sold";
+type PreviewStatus = "TO_UPLOAD" | "LISTED" | "SOLD";
 
-const statusChip: Record<PreviewStatus, { label: string; className: string }> =
+const previewTheme: Record<
+  PreviewStatus,
+  { label: string; card: string; chip: string }
+> = {
+  TO_UPLOAD: {
+    label: "To upload",
+    card: "border-orange-200 bg-orange-50/80",
+    chip: "border-orange-200 bg-orange-100/80 text-orange-900",
+  },
+  LISTED: {
+    label: "Listed",
+    card: "border-violet-200 bg-violet-50/80",
+    chip: "border-violet-200 bg-violet-100/80 text-violet-900",
+  },
+  SOLD: {
+    label: "Sold",
+    card: "border-emerald-200 bg-emerald-50/80",
+    chip: "border-emerald-200 bg-emerald-100/80 text-emerald-900",
+  },
+};
+
+const previewItems: {
+  name: string;
+  meta: string;
+  price?: string;
+  status: PreviewStatus;
+  swatch: string;
+  stale?: number;
+}[] = [
   {
-    listed: { label: "Listed", className: "bg-lilac/20 text-plum" },
-    upload: {
-      label: "To upload",
-      className: "border border-plum/10 bg-mist text-plum/75",
-    },
-    sold: { label: "Sold", className: "bg-plum text-white" },
-  };
-
-const previewItems: { name: string; status: PreviewStatus }[] = [
-  { name: "Vintage denim jacket", status: "listed" },
-  { name: "Green wool coat", status: "listed" },
-  { name: "Black ankle boots", status: "upload" },
-  { name: "Cream knit sweater", status: "sold" },
-  { name: "Plaid mini skirt", status: "listed" },
-  { name: "Leather tote", status: "upload" },
-  { name: "Striped button-up", status: "listed" },
-  { name: "Satin slip dress", status: "upload" },
+    name: "Vintage denim jacket",
+    meta: "Levi's · M",
+    price: "$48.00",
+    status: "LISTED",
+    swatch: "bg-[#dfe6f3]",
+    stale: 34,
+  },
+  {
+    name: "Plaid mini skirt",
+    meta: "Urban Outfitters · XS",
+    price: "$24.00",
+    status: "LISTED",
+    swatch: "bg-[#f3e0e4]",
+    stale: 31,
+  },
+  {
+    name: "Black ankle boots",
+    meta: "Dr. Martens · 7",
+    status: "TO_UPLOAD",
+    swatch: "bg-[#e4e0ea]",
+  },
+  {
+    name: "Cream knit sweater",
+    meta: "Aritzia · M",
+    price: "$40.00",
+    status: "SOLD",
+    swatch: "bg-[#f5ecdd]",
+  },
 ];
 
-const previewCounts = [
-  { label: "All", count: 8 },
+const previewFilters = [
+  { label: "All", count: 10 },
   { label: "To upload", count: 3 },
-  { label: "Listed", count: 4 },
+  { label: "Listed", count: 6 },
   { label: "Sold", count: 1 },
 ];
 
@@ -102,62 +145,89 @@ function ClosetPreview(): JSX.Element {
   return (
     <div
       aria-hidden="true"
-      className={`relative z-10 mx-auto -mt-44 flex max-w-5xl overflow-hidden rounded-[30px] border border-plum/10 bg-white text-left md:hidden ${glowRing}`}
+      className="relative z-10 mx-auto -mt-44 max-w-sm overflow-hidden rounded-2xl bg-purple-700/35 bg-cover bg-center px-2 pb-2 text-left shadow-[0_24px_60px_-16px_rgba(57,36,95,0.45)] ring-1 ring-plum/10 bg-blend-multiply md:hidden"
+      style={{ backgroundImage: `url(${ShellImage})` }}
     >
-      <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-plum/10 p-5 md:flex">
-        <div>
-          <p className="font-fredoka text-lg font-medium leading-tight">
+      <div className="flex items-center justify-between px-1.5 py-2.5">
+        <span className="flex items-center gap-1">
+          <img src={MothballSVG} alt="" className="w-4" />
+          <span className="font-gaegu text-2xl font-bold leading-none text-white">
+            Mothball
+          </span>
+        </span>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-lilac text-xs font-bold text-white ring-1 ring-white/40">
+          N
+        </span>
+      </div>
+      <div className="flex flex-col gap-2.5 rounded-xl border border-plum/15 bg-white px-3 pb-3 pt-3.5">
+        <div className="flex flex-col gap-1.5">
+          <p className="truncate font-fredoka text-xl font-medium leading-tight">
             Viktor &amp; Caitlyn's closet
           </p>
-          <p className="mt-1 text-sm text-plum/60">2 members · 8 items</p>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="rounded-full border border-lavender-gray px-2.5 py-0.5">
+              3 · Invite
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 font-semibold text-orange-900">
+              <ClockCounterClockwiseIcon size={11} weight="bold" />2 to re-list
+            </span>
+          </div>
         </div>
-        <ul className="flex flex-col gap-1 text-sm font-medium">
-          {previewCounts.map(({ label, count }, index) => (
-            <li
+        <span className="flex items-center gap-2 rounded-full border border-lavender-gray px-3 py-2 text-xs text-plum/45">
+          <MagnifyingGlassIcon size={14} className="text-plum" />
+          Search title, brand, size, #tag
+        </span>
+        <div className="grid grid-cols-4 gap-0.5 rounded-full bg-lavender/70 p-1 text-[11px] font-medium">
+          {previewFilters.map(({ label, count }, index) => (
+            <span
               key={label}
-              className={`flex justify-between rounded-xl px-3 py-2 ${
-                index === 0 ? "bg-lavender font-semibold" : ""
+              className={`flex items-center justify-center gap-1 rounded-full py-1.5 whitespace-nowrap ${
+                index === 0 ? "bg-plum text-white" : "text-plum/80"
               }`}
             >
               {label}
-              <span className={index === 0 ? "" : "text-plum/60"}>{count}</span>
-            </li>
+              <span className={index === 0 ? "text-white/70" : "text-plum/45"}>
+                {count}
+              </span>
+            </span>
           ))}
-        </ul>
-        <p className="mt-auto flex items-center gap-2 rounded-2xl border border-plum/10 px-3 py-2.5 text-sm">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-lilac" />
-          Caitlyn listed Green wool coat
-        </p>
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3.5 p-4 md:p-5">
-        <p className="font-fredoka text-lg font-medium leading-tight md:hidden">
-          Viktor &amp; Caitlyn's closet
-        </p>
-        <div className="flex items-center gap-2.5">
-          <span className="flex-1 truncate rounded-full border border-lavender-gray px-4 py-2.5 text-sm text-plum/45">
-            Search title, brand, size, #tag
-          </span>
-          <span className="hidden rounded-full border border-plum bg-linear-to-b from-plum/80 to-plum px-4 py-2 text-sm font-medium text-white ring-1 ring-inset ring-white/25 sm:inline-flex">
-            Add item
-          </span>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {previewItems.map(({ name, status }, index) => (
+        <ul className="grid grid-cols-2 gap-2">
+          {previewItems.map(({ name, meta, price, status, swatch, stale }) => (
             <li
               key={name}
-              className={`flex flex-col gap-2 rounded-[18px] border border-plum/10 p-2 ${
-                index > 3 ? "hidden sm:flex" : ""
-              }`}
+              className={`flex flex-col rounded-[14px] border p-1.5 ${previewTheme[status].card}`}
             >
-              <div className="grid h-24 place-items-center rounded-xl bg-lavender">
-                <CoatHangerIcon size={30} weight="fill" />
-              </div>
-              <p className="truncate px-1 text-sm font-semibold">{name}</p>
-              <span
-                className={`mx-1 mb-1 self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusChip[status].className}`}
+              <div
+                className={`relative grid aspect-square place-items-center rounded-lg ${swatch}`}
               >
-                {statusChip[status].label}
-              </span>
+                <CoatHangerIcon
+                  size={26}
+                  weight="fill"
+                  className="opacity-60"
+                />
+                {stale && (
+                  <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-px text-[10px] font-medium">
+                    <ClockCounterClockwiseIcon size={10} />
+                    {stale}d
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-col gap-0.5 px-1 pb-0.5 pt-1.5">
+                <p className="truncate text-xs font-bold leading-tight">
+                  {name}
+                </p>
+                {price && <p className="text-xs font-semibold">{price}</p>}
+                <p className="mb-1.5 truncate text-[10px] text-plum/60">
+                  {meta}
+                </p>
+                <span
+                  className={`flex items-center justify-between rounded-full border px-2 py-0.5 text-[10px] font-medium ${previewTheme[status].chip}`}
+                >
+                  {previewTheme[status].label}
+                  <CaretDownIcon size={9} weight="bold" />
+                </span>
+              </div>
             </li>
           ))}
         </ul>
