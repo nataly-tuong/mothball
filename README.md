@@ -1,10 +1,9 @@
 # Mothball
 
 A closet tracker for clothing listings, with email/password sign-in, Google OAuth, image uploads, and shared closets.
-
 Live app: [mothball-closet.vercel.app](https://mothball-closet.vercel.app/)
 
-<img width="720" alt="Mothball closet tracker" src="https://github.com/user-attachments/assets/e6a2b7d2-5eff-4aba-b1a7-4f8dc5d00c71" />
+https://github.com/user-attachments/assets/3eddb39f-a3db-4df3-97a7-386c2095ddd8
 
 Built with React, TypeScript, Tailwind, Express, PostgreSQL, Prisma, and Cloudinary.
 
