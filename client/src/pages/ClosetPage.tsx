@@ -16,6 +16,7 @@ import AppShell from "../components/AppShell";
 import ItemDialog from "../components/ItemDialog";
 import ItemViewDialog from "../components/ItemViewDialog";
 import ManageClosetDialog from "../components/ManageClosetDialog";
+import MothballSVG from "../assets/favicon.svg";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 import { celebrate, shouldCelebrate } from "../lib/celebrate";
@@ -41,6 +42,32 @@ const filters = [
 ] as const;
 
 type Filter = (typeof filters)[number]["value"];
+
+const STATUS_DOT: Record<ItemStatus, string> = {
+  TO_UPLOAD: "bg-orange-300",
+  LISTED: "bg-violet-300",
+  SOLD: "bg-emerald-300",
+};
+
+function ItemSkeletons(): JSX.Element {
+  return (
+    <ul
+      aria-hidden="true"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4"
+    >
+      {Array.from({ length: 8 }, (_, index) => (
+        <li
+          key={index}
+          className="flex flex-col gap-2.5 rounded-[18px] border border-plum/5 p-1.5 sm:p-2"
+        >
+          <div className="aspect-square animate-pulse rounded-xl bg-lavender" />
+          <div className="mx-1 h-3.5 w-3/4 animate-pulse rounded-full bg-lavender" />
+          <div className="mx-1 mb-1 h-5 w-2/5 animate-pulse rounded-full bg-lavender" />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const NEW_CLOSET_OPTION = "new";
 
@@ -219,6 +246,14 @@ function ClosetPage({
     [items],
   );
 
+  const staleCount = useMemo(
+    () =>
+      closet
+        ? (items ?? []).filter((item) => isStale(item, closet.staleDays)).length
+        : 0,
+    [items, closet],
+  );
+
   if (notFound) {
     return <Navigate to="/closet" replace />;
   }
@@ -362,6 +397,12 @@ function ClosetPage({
           : "text-plum/80 hover:bg-white sm:border sm:border-lavender-gray sm:hover:border-lilac sm:hover:bg-lavender/50"
       }`}
     >
+      {value !== "all" && (
+        <span
+          aria-hidden="true"
+          className={`hidden h-2 w-2 shrink-0 rounded-full sm:block ${STATUS_DOT[value]}`}
+        />
+      )}
       <span className="truncate">{label}</span>
       <span
         className={
@@ -383,7 +424,7 @@ function ClosetPage({
     return (
       <li
         key={item.id}
-        className={`group flex flex-col overflow-hidden rounded-xl border shadow-sm shadow-plum/5 transition duration-200 sm:hover:-translate-y-0.5 sm:hover:shadow-md sm:hover:shadow-plum/15 ${STATUS_THEME[item.status].card}`}
+        className={`group flex flex-col overflow-hidden rounded-[18px] border p-1.5 shadow-sm sm:p-2 shadow-plum/5 transition duration-200 sm:hover:-translate-y-0.5 sm:hover:shadow-md sm:hover:shadow-plum/15 ${STATUS_THEME[item.status].card}`}
       >
         <div className="relative">
           <button
@@ -396,7 +437,7 @@ function ClosetPage({
               src={coverImage(item)}
               alt=""
               loading="lazy"
-              className="aspect-square w-full object-cover"
+              className="aspect-square w-full rounded-xl object-cover"
             />
             {stale && (
               <span
@@ -423,7 +464,7 @@ function ClosetPage({
             <PencilSimpleIcon size={16} aria-hidden="true" />
           </button>
         </div>
-        <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-4">
+        <div className="flex flex-1 flex-col gap-1 px-1 pb-1 pt-2 sm:px-2 sm:pt-3">
           <button
             type="button"
             onClick={() => openViewItem(item)}
@@ -479,13 +520,19 @@ function ClosetPage({
             {loadError}
           </p>
         ) : (
-          <p className="muted">Loading closet...</p>
+          <div role="status" className="flex flex-col gap-4">
+            <span className="sr-only">Loading closet...</span>
+            <div className="h-9 w-72 max-w-full animate-pulse rounded-xl bg-lavender" />
+            <div className="h-4 w-48 animate-pulse rounded-full bg-lavender" />
+            <div className="h-10 animate-pulse rounded-full bg-lavender/70" />
+            <ItemSkeletons />
+          </div>
         )
       ) : (
         <>
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1.5 sm:gap-2">
-              <h2 className="truncate text-2xl font-bold text-plum sm:text-4xl">
+              <h2 className="truncate font-fredoka text-[26px] font-medium leading-tight text-plum sm:text-[38px]">
                 {closet.name}
               </h2>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
@@ -512,6 +559,20 @@ function ClosetPage({
                   <UsersIcon size={18} aria-hidden="true" />
                   {closet.members.length} · Invite
                 </button>
+                {view === "items" && staleCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setFilter("LISTED")}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-[13px] font-semibold text-orange-900 transition cursor-pointer hover:bg-orange-100"
+                  >
+                    <ClockCounterClockwiseIcon
+                      size={13}
+                      weight="bold"
+                      aria-hidden="true"
+                    />
+                    {staleCount} to re-list
+                  </button>
+                )}
               </div>
             </div>
             <button
@@ -587,29 +648,37 @@ function ClosetPage({
               </div>
 
               {items === null ? (
-                <p className="muted">Loading items...</p>
+                <div role="status">
+                  <span className="sr-only">Loading items...</span>
+                  <ItemSkeletons />
+                </div>
               ) : items.length === 0 ? (
-                <div className="flex flex-col items-center gap-3 py-16 text-center">
-                  <CoatHangerIcon
-                    size={56}
-                    weight="fill"
-                    className="text-lilac"
-                    aria-hidden="true"
-                  />
-                  <p className="font-fredoka text-2xl font-medium text-plum">
+                <div className="flex flex-col items-center gap-3 rounded-[28px] border-[1.5px] border-dashed border-lavender-gray bg-lavender/40 px-6 py-16 text-center">
+                  <img src={MothballSVG} alt="" className="w-24" />
+                  <p className="font-fredoka text-2xl font-medium text-plum sm:text-3xl">
                     Nothing in the closet yet
                   </p>
                   <p className="muted">
                     Add your first item, or invite people to start sharing.
                   </p>
-                  <button
-                    type="button"
-                    onClick={openNewItem}
-                    className="btn-small-primary mt-2"
-                  >
-                    <PlusIcon size={16} weight="bold" aria-hidden="true" />
-                    Add an item
-                  </button>
+                  <div className="mt-2 flex flex-wrap justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={openNewItem}
+                      className="btn-small-primary"
+                    >
+                      <PlusIcon size={16} weight="bold" aria-hidden="true" />
+                      Add an item
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setManageOpen(true)}
+                      className="btn-small-secondary"
+                    >
+                      <UsersIcon size={16} aria-hidden="true" />
+                      Invite people
+                    </button>
+                  </div>
                 </div>
               ) : visibleItems.length === 0 ? (
                 <p className="muted py-10 text-center">No items match.</p>

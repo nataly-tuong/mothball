@@ -4,11 +4,13 @@ import {
   ClipboardTextIcon,
   ToggleRightIcon,
   CoatHangerIcon,
+  PlusIcon,
+  MinusIcon,
 } from "@phosphor-icons/react";
-
 import type { Icon } from "@phosphor-icons/react";
 import MothballSVG from "./assets/favicon.svg";
 import BgImage from "./assets/dddepth-061.jpg";
+import PearlImage from "./assets/dddepth-063.jpg";
 import { Link } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
@@ -30,10 +32,76 @@ const steps: { title: string; text: string; Icon: Icon }[] = [
   },
 ];
 
-const previewItems = [
-  { name: "Vintage denim jacket", meta: "Added by Viktor", listed: true },
-  { name: "Green wool coat", meta: "Added by Caitlyn", listed: false },
-  { name: "Black ankle boots", meta: "Added by Viktor", listed: true },
+type PreviewStatus = "listed" | "upload" | "sold";
+
+const statusChip: Record<PreviewStatus, { label: string; className: string }> =
+  {
+    listed: { label: "Listed", className: "bg-lilac/20 text-plum" },
+    upload: {
+      label: "To upload",
+      className: "border border-plum/10 bg-mist text-plum/75",
+    },
+    sold: { label: "Sold", className: "bg-plum text-white" },
+  };
+
+const previewItems: { name: string; status: PreviewStatus }[] = [
+  { name: "Vintage denim jacket", status: "listed" },
+  { name: "Green wool coat", status: "listed" },
+  { name: "Black ankle boots", status: "upload" },
+  { name: "Cream knit sweater", status: "sold" },
+  { name: "Plaid mini skirt", status: "listed" },
+  { name: "Leather tote", status: "upload" },
+  { name: "Striped button-up", status: "listed" },
+  { name: "Satin slip dress", status: "upload" },
+];
+
+const previewCounts = [
+  { label: "All", count: 8 },
+  { label: "To upload", count: 3 },
+  { label: "Listed", count: 4 },
+  { label: "Sold", count: 1 },
+];
+
+const feed = [
+  {
+    initial: "C",
+    who: "Caitlyn",
+    what: "listed Green wool coat",
+    when: "2 min ago",
+  },
+  {
+    initial: "V",
+    who: "Viktor",
+    what: "added Black ankle boots",
+    when: "1 hr ago",
+  },
+  {
+    initial: "V",
+    who: "Viktor",
+    what: "marked Cream knit sweater as sold",
+    when: "Yesterday",
+  },
+  { initial: "C", who: "Caitlyn", what: "joined the closet", when: "Mon" },
+  { initial: "V", who: "Viktor", what: "created the closet", when: "Mon" },
+];
+
+const faqs = [
+  {
+    q: "Who can join my closet?",
+    a: "Anyone you send your invite link to. They can sign up with an email and password or continue with Google.",
+  },
+  {
+    q: "Do invite links expire?",
+    a: "No. Each closet keeps the same code, so you can share it whenever someone new starts selling with you.",
+  },
+  {
+    q: "Can I use it on my phone?",
+    a: "Yes. Install it from your browser and it opens from your home screen like an app.",
+  },
+  {
+    q: "How do I know what to re-list?",
+    a: "Items that have been listed for a while get a small badge, so you can refresh them.",
+  },
 ];
 
 const glowRing = "shadow-[0_0_0_5px_#f7f7f7]";
@@ -45,57 +113,128 @@ const primaryButton = `${pillBase} border border-plum bg-linear-to-b from-plum/8
 
 const secondaryButton = `${pillBase} border border-plum/60 bg-linear-to-b from-white to-lavender/60 px-7 py-3 text-base text-plum shadow-lg shadow-plum/10 ring-1 ring-inset ring-white hover:border-plum hover:to-lavender hover:shadow-xl hover:shadow-plum/20`;
 
+const sectionHeading =
+  "font-fredoka text-3xl font-medium leading-tight tracking-tight md:text-[44px]";
+
 function ClosetPreview(): JSX.Element {
   return (
     <div
       aria-hidden="true"
-      className={`absolute bottom-0 left-1/2 z-10 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 translate-y-1/2 rounded-[30px] bg-white p-5 text-left ${glowRing}`}
+      className={`relative z-10 mx-auto -mt-44 flex max-w-5xl overflow-hidden rounded-[30px] border border-plum/10 bg-white text-left md:-mt-64 ${glowRing}`}
     >
-      <div className="mb-4">
-        <p className="font-fredoka text-xl font-medium leading-tight">
-          Viktor &amp; Caitlyn's closet
-        </p>
-        <p className="text-sm text-plum/60">2 members · 3 items</p>
-      </div>
-
-      <ul className="flex flex-col gap-2.5">
-        {previewItems.map(({ name, meta, listed }) => (
-          <li
-            key={name}
-            className="flex items-center gap-3 rounded-2xl border border-plum/10 p-3"
-          >
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-lavender">
-              <CoatHangerIcon size={22} weight="fill" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-semibold leading-tight">
-                {name}
-              </p>
-              <p className="text-sm text-plum/60">{meta}</p>
-            </div>
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                listed ? "bg-lilac/20 text-plum" : "bg-mist text-plum/70"
+      <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-plum/10 p-5 md:flex">
+        <div>
+          <p className="font-fredoka text-lg font-medium leading-tight">
+            Viktor &amp; Caitlyn's closet
+          </p>
+          <p className="mt-1 text-sm text-plum/60">2 members · 8 items</p>
+        </div>
+        <ul className="flex flex-col gap-1 text-sm font-medium">
+          {previewCounts.map(({ label, count }, index) => (
+            <li
+              key={label}
+              className={`flex justify-between rounded-xl px-3 py-2 ${
+                index === 0 ? "bg-lavender font-semibold" : ""
               }`}
             >
-              {listed ? "Listed" : "To upload"}
+              {label}
+              <span className={index === 0 ? "" : "text-plum/60"}>{count}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-auto flex items-center gap-2 rounded-2xl border border-plum/10 px-3 py-2.5 text-sm">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-lilac" />
+          Caitlyn listed Green wool coat
+        </p>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-3.5 p-4 md:p-5">
+        <p className="font-fredoka text-lg font-medium leading-tight md:hidden">
+          Viktor &amp; Caitlyn's closet
+        </p>
+        <div className="flex items-center gap-2.5">
+          <span className="flex-1 truncate rounded-full border border-lavender-gray px-4 py-2.5 text-sm text-plum/45">
+            Search title, brand, size, #tag
+          </span>
+          <span className="hidden rounded-full border border-plum bg-linear-to-b from-plum/80 to-plum px-4 py-2 text-sm font-medium text-white ring-1 ring-inset ring-white/25 sm:inline-flex">
+            Add item
+          </span>
+        </div>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {previewItems.map(({ name, status }, index) => (
+            <li
+              key={name}
+              className={`flex flex-col gap-2 rounded-[18px] border border-plum/10 p-2 ${
+                index > 3 ? "hidden sm:flex" : ""
+              }`}
+            >
+              <div className="grid h-24 place-items-center rounded-xl bg-lavender">
+                <CoatHangerIcon size={30} weight="fill" />
+              </div>
+              <p className="truncate px-1 text-sm font-semibold">{name}</p>
+              <span
+                className={`mx-1 mb-1 self-start rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusChip[status].className}`}
+              >
+                {statusChip[status].label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function ActivityPreview(): JSX.Element {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex justify-center overflow-hidden rounded-[32px] border border-plum/10 bg-lavender/60 bg-cover bg-center px-7 pt-7 bg-blend-overlay md:rounded-[40px] md:px-10 md:pt-10"
+      style={{ backgroundImage: `url(${BgImage})` }}
+    >
+      <div
+        className={`flex w-full max-w-72 flex-col gap-2.5 rounded-t-[34px] bg-white px-4 pt-5 ${glowRing}`}
+      >
+        <p className="px-1 pb-1 font-fredoka text-xl font-medium">Activity</p>
+        {feed.map(({ initial, who, what, when }, index) => (
+          <div
+            key={`${who}-${what}`}
+            className={`flex items-center gap-2.5 rounded-2xl border border-plum/10 p-2.5 ${
+              index > 2 ? "hidden md:flex" : ""
+            }`}
+          >
+            <span
+              className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold text-white ${
+                initial === "C" ? "bg-lilac" : "bg-plum"
+              }`}
+            >
+              {initial}
             </span>
-          </li>
+            <div className="min-w-0">
+              <p className="text-sm leading-snug">
+                <b>{who}</b> {what}
+              </p>
+              <p className="text-[11px] text-plum/60">{when}</p>
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }
 
 export default function App(): JSX.Element {
   const { user } = useAuth();
+  const startTo = user ? "/closet" : "/register";
 
   return (
-    <div className="min-h-dvh bg-mist text-plum">
-      <div className="relative">
+    <div className="min-h-dvh bg-ivory text-plum">
+      <header
+        className="bg-lavender/60 bg-cover bg-center px-4 pb-52 pt-4 text-center bg-blend-overlay md:px-6 md:pb-80"
+        style={{ backgroundImage: `url(${BgImage})` }}
+      >
         <nav
           aria-label="Main"
-          className={`absolute inset-x-4 top-4 z-20 mx-auto flex max-w-3xl items-center justify-between rounded-[22px] border border-plum/10 bg-white px-4 py-2 ${glowRing}`}
+          className="mx-auto flex max-w-3xl items-center justify-between rounded-[22px] border border-plum/10 bg-white/75 px-4 py-2 shadow-[0_0_0_5px_rgba(247,247,247,0.8)] backdrop-blur-xl"
         >
           <Link to="/" className="flex shrink-0 items-center gap-2">
             <img src={MothballSVG} alt="" className="w-5" />
@@ -104,100 +243,203 @@ export default function App(): JSX.Element {
             </span>
           </Link>
 
-          <div className="flex items-center gap-1 whitespace-nowrap text-sm font-medium sm:gap-2">
-            <a
-              href="#how-it-works"
-              className="hidden px-2 py-1 transition hover:opacity-60 sm:inline"
-            >
+          <div className="hidden items-center gap-6 text-[15px] font-medium md:flex">
+            <a href="#how-it-works" className="transition hover:opacity-60">
               How it works
             </a>
+            <a href="#invites" className="transition hover:opacity-60">
+              Invites
+            </a>
+            <a href="#questions" className="transition hover:opacity-60">
+              Questions
+            </a>
+          </div>
+
+          <div className="flex items-center gap-1 whitespace-nowrap text-sm font-semibold sm:gap-2">
             {user ? null : (
               <Link
                 to="/login"
-                className="px-2 py-1 transition hover:opacity-60"
+                className="px-3 py-3 transition hover:opacity-60"
               >
                 Log in
               </Link>
             )}
             <Link
-              to={user ? "/closet" : "/register"}
-              className="inline-flex items-center justify-center rounded-full border-[1.5px] font-semibold transition duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac border-transparent bg-plum text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25),0_0_0_1px_rgba(0,0,0,0.15),0_3px_2px_0_rgba(0,0,0,0.06)] hover:brightness-110 px-4 py-2 sm:px-6 sm:py-3"
+              to={startTo}
+              className="inline-flex items-center justify-center rounded-full border-[1.5px] border-transparent bg-plum px-4 py-3 text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.25),0_0_0_1px_rgba(0,0,0,0.15),0_3px_2px_0_rgba(0,0,0,0.06)] transition duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac active:scale-95 sm:px-6"
             >
               {user ? "Open closet" : "Get started"}
             </Link>
           </div>
         </nav>
 
-        <section
-          className="flex flex-col items-center bg-lavender/60 bg-cover bg-center bg-blend-overlay px-6 pb-44 pt-36 text-center"
-          style={{ backgroundImage: `url(${BgImage})` }}
-        >
-          <h1 className="font-fredoka mt-10 text-4xl font-medium leading-tight tracking-tight md:text-5xl">
-            One closet for multiple people
-          </h1>
-          <p className="mt-5 mb-10 max-w-xl text-lg text-plum/80">
-            Always know what’s listed and what’s still waiting to be uploaded.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/register" className={primaryButton}>
-              Get Started
-            </Link>
+        <img
+          src={MothballSVG}
+          alt="Mothball, a moth sitting on a pearl"
+          className="mx-auto mt-11 w-16 md:mt-18 md:w-24"
+        />
+        <h1 className="mx-auto mt-4 max-w-3xl font-fredoka text-4xl font-medium leading-[1.05] tracking-tight md:mt-5 md:text-7xl">
+          One closet for multiple people
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg text-plum/80 md:mt-5 md:text-xl">
+          Always know what’s listed and what’s still waiting to be uploaded.
+        </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3 md:mt-9">
+          <Link to={startTo} className={primaryButton}>
+            Get Started
+          </Link>
+          {user ? null : (
             <Link to="/login" className={secondaryButton}>
               Login
             </Link>
+          )}
+        </div>
+      </header>
+
+      <main>
+        <div className="px-4 md:px-6">
+          <ClosetPreview />
+        </div>
+
+        <section
+          id="how-it-works"
+          className="mx-auto grid max-w-5xl scroll-mt-8 items-center gap-12 px-4 pt-20 md:grid-cols-2 md:gap-16 md:px-6 md:pt-36"
+        >
+          <div>
+            <h2 className={sectionHeading}>How Mothball works</h2>
+            <p className="mt-4 max-w-md text-base text-plum/80 md:text-lg">
+              One shared closet for everyone who sells from it, with a clear
+              record of what’s done and what’s next.
+            </p>
+            <ol className="mt-8 flex flex-col md:mt-9">
+              {steps.map(({ title, text, Icon }) => (
+                <li
+                  key={title}
+                  className="flex gap-4 border-t border-plum/10 py-5 md:py-6"
+                >
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-plum/10 bg-white">
+                    <Icon size={24} weight="fill" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold leading-snug">
+                      {title}
+                    </h3>
+                    <p className="mt-1 text-base text-plum/70">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <ActivityPreview />
+        </section>
+
+        <section
+          id="invites"
+          className="mt-20 scroll-mt-8 bg-lavender/35 bg-cover bg-center px-4 py-16 bg-blend-overlay md:mt-36 md:px-6 md:py-32"
+          style={{ backgroundImage: `url(${PearlImage})` }}
+        >
+          <div className="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2 md:gap-12">
+            <div>
+              <h2 className={sectionHeading}>
+                Bring everyone in with one link
+              </h2>
+              <p className="mt-4 max-w-md text-base text-plum/85 md:text-lg">
+                Every closet has its own invite code that never changes. Send it
+                once and people join with email or Google.
+              </p>
+              <Link to={startTo} className={`${primaryButton} mt-7`}>
+                Start a closet
+              </Link>
+            </div>
+            <div
+              aria-hidden="true"
+              className="flex w-full flex-col gap-4 md:max-w-sm md:justify-self-end"
+            >
+              <div
+                className={`flex flex-col gap-3.5 rounded-[26px] border border-plum/10 bg-white p-5 ${glowRing}`}
+              >
+                <p className="text-[15px] font-semibold">
+                  Invite to Viktor &amp; Caitlyn's closet
+                </p>
+                <div className="flex items-center gap-2">
+                  <span className="flex-1 rounded-xl bg-lavender px-4 py-2.5 font-fredoka text-xl tracking-wider">
+                    ABCD-1234
+                  </span>
+                  <span className="btn-small-secondary">Copy link</span>
+                </div>
+              </div>
+              <div
+                className={`hidden items-center gap-4 rounded-[26px] border border-plum/10 bg-white p-4 md:flex ${glowRing}`}
+              >
+                <img src={MothballSVG} alt="" className="w-14 shrink-0" />
+                <div>
+                  <p className="text-[15px] font-semibold">
+                    Open it on your phone
+                  </p>
+                  <p className="mt-1 text-sm text-plum/70">
+                    Log in from your name menu and choose Get the app to scan a
+                    QR code.
+                  </p>
+                </div>
+              </div>
+              <p className="text-[15px] text-plum/85 md:hidden">
+                On your phone, tap <b>Share</b> then <b>Add to Home Screen</b>{" "}
+                to keep Mothball one tap away.
+              </p>
+            </div>
           </div>
         </section>
 
-        <ClosetPreview />
-      </div>
-
-      <main>
         <section
-          id="how-it-works"
-          className="mx-auto max-w-2xl scroll-mt-8 px-6 pb-24 pt-44"
+          id="questions"
+          className="mx-auto flex max-w-5xl scroll-mt-8 flex-col gap-6 px-4 py-20 md:flex-row md:gap-12 md:px-6 md:py-36"
         >
-          <h2 className="font-fredoka text-3xl font-medium leading-tight tracking-tight md:text-4xl">
-            How Mothball works
-          </h2>
-          <p className="mt-4 text-base text-plum/80">
-            One shared closet for everyone who sells from it, with a clear
-            record of what’s done and what’s next.
-          </p>
-
-          <ol className="mt-10 flex flex-col">
-            {steps.map(({ title, text, Icon }) => (
-              <li
-                key={title}
-                className="flex gap-4 border-t border-plum/10 py-6 last:border-b"
+          <h2 className={`${sectionHeading} md:w-72 md:shrink-0`}>Questions</h2>
+          <div className="min-w-0 flex-1">
+            {faqs.map(({ q, a }, index) => (
+              <details
+                key={q}
+                open={index === 0}
+                className="group border-b border-plum/10 py-5"
               >
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-plum/10 bg-white">
-                  <Icon size={26} weight="fill" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-semibold leading-snug">
-                    {title}
-                  </h3>
-                  <p className="mt-1 text-base text-plum/70">{text}</p>
-                </div>
-              </li>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium md:text-xl [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <PlusIcon
+                    size={18}
+                    weight="bold"
+                    aria-hidden="true"
+                    className="shrink-0 group-open:hidden"
+                  />
+                  <MinusIcon
+                    size={18}
+                    weight="bold"
+                    aria-hidden="true"
+                    className="hidden shrink-0 group-open:block"
+                  />
+                </summary>
+                <p className="mt-2.5 max-w-xl text-base leading-relaxed text-plum/70">
+                  {a}
+                </p>
+              </details>
             ))}
-          </ol>
+          </div>
         </section>
 
-        <section className="mx-auto max-w-2xl px-6 pb-24 text-center">
-          <h2 className="font-fredoka text-3xl font-medium leading-tight tracking-tight md:text-4xl">
-            Start your shared closet
-          </h2>
-          <p className="mt-4 text-base text-plum/80">
+        <section className="px-4 pb-20 text-center md:px-6 md:pb-28">
+          <img src={MothballSVG} alt="" className="mx-auto w-14 md:w-18" />
+          <h2 className={`${sectionHeading} mt-4`}>Start your shared closet</h2>
+          <p className="mt-3.5 text-base text-plum/80 md:text-lg">
             Create an account and invite the people you share with.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/register" className={primaryButton}>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link to={startTo} className={primaryButton}>
               Get Started
             </Link>
-            <Link to="/login" className={secondaryButton}>
-              Login
-            </Link>
+            {user ? null : (
+              <Link to="/login" className={secondaryButton}>
+                Login
+              </Link>
+            )}
           </div>
         </section>
       </main>

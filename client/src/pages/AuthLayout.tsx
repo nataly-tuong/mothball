@@ -1,7 +1,12 @@
 import type { CSSProperties, JSX } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import MothballSVG from "../assets/favicon.svg";
 import BgImage from "../assets/dddepth-061.jpg";
+
+const quotes: Record<string, string> = {
+  "/register": '"Wait, did you already list that?"',
+};
 
 const tints: Record<string, string> = {
   "/login": "bg-lavender/60",
@@ -30,13 +35,38 @@ export default function AuthLayout(): JSX.Element {
         <h1 className="text-7xl text-center text-plum font-gaegu font-extrabold mb-5">
           Mothball
         </h1>
-        <p className="text-plum">
-          "Uh, which one again? idk. oh <span className="italic">that one</span>
-          "
-        </p>
+        {quotes[pathname] ? (
+          <p className="text-plum">{quotes[pathname]}</p>
+        ) : (
+          <p className="text-plum">
+            "Uh, which one again? idk. oh{" "}
+            <span className="italic">that one</span>"
+          </p>
+        )}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-10 left-1/2 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-2xl border border-plum/10 bg-white py-2.5 pl-2.5 pr-4 text-sm text-plum shadow-[0_0_0_5px_rgba(247,247,247,0.8)]"
+        >
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-lilac text-xs font-bold text-white">
+            C
+          </span>
+          <span>
+            <b>Caitlyn</b> listed Green wool coat
+          </span>
+          <span className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-xs font-semibold">
+            Listed
+          </span>
+        </div>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-5 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:px-10 md:bg-white md:py-10">
+      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-5 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] sm:px-10 md:bg-white md:py-10">
+        <Link
+          to="/"
+          className="absolute left-10 top-8 hidden items-center gap-1.5 py-2.5 pr-3 text-sm font-semibold text-plum/75 transition hover:text-plum md:inline-flex"
+        >
+          <ArrowLeftIcon size={16} weight="bold" aria-hidden="true" />
+          Back to home
+        </Link>
         <Link
           to="/"
           className="flex flex-col items-center gap-1 self-center md:hidden"

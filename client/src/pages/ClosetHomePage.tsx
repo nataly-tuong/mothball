@@ -2,6 +2,7 @@ import { useEffect, useState, type JSX, type SubmitEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { CoatHangerIcon, UsersIcon } from "@phosphor-icons/react";
 import AppShell from "../components/AppShell";
+import MothballSVG from "../assets/favicon.svg";
 import { api } from "../lib/api";
 import { getPendingInvite, setPendingInvite } from "../lib/invites";
 import {
@@ -136,7 +137,8 @@ export default function ClosetHomePage({
       ) : (
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
           <div className="flex flex-col gap-2">
-            <h2 className="text-plum text-4xl font-bold">
+            <img src={MothballSVG} alt="" className="mb-2 w-16" />
+            <h2 className="font-fredoka text-3xl font-medium text-plum sm:text-4xl">
               {closets && closets.length > 0
                 ? "Add a closet"
                 : "Set up your closet"}

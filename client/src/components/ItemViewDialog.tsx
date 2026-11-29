@@ -272,12 +272,12 @@ function ItemView({
       )}
 
       <div className="flex flex-col gap-3">
-        <div className="relative overflow-hidden rounded-xl border border-lavender-gray bg-lavender">
+        <div className="relative overflow-hidden rounded-[18px] border border-lavender-gray bg-white p-2">
           {hasPhotos ? (
             <div
               ref={track}
               onScroll={handleScroll}
-              className="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-xl scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {photos.map((photo, i) => (
                 <img
@@ -294,7 +294,7 @@ function ItemView({
             <img
               src={defaultItemImage}
               alt=""
-              className="aspect-square w-full object-cover"
+              className="aspect-square w-full rounded-xl object-cover"
             />
           )}
 
