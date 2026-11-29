@@ -61,6 +61,20 @@ const router = createBrowserRouter([
 
 setupPwa();
 
+function isMedia(target: EventTarget | null) {
+  return (
+    target instanceof Element && target.closest("img, svg, video") !== null
+  );
+}
+
+document.addEventListener("dragstart", (e) => {
+  if (isMedia(e.target)) e.preventDefault();
+});
+
+document.addEventListener("contextmenu", (e) => {
+  if (isMedia(e.target)) e.preventDefault();
+});
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>

@@ -13,6 +13,9 @@ import BgImage from "./assets/dddepth-061.jpg";
 import PearlImage from "./assets/dddepth-063.jpg";
 import DemoVideo from "./assets/how-it-works-demo.mp4";
 import DemoPoster from "./assets/how-it-works-poster.jpg";
+import HeroVideoWebm from "./assets/hero-demo.webm";
+import HeroVideoMp4 from "./assets/hero-demo.mp4";
+import HeroPoster from "./assets/hero-poster.jpg";
 import { Link } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 
@@ -99,7 +102,7 @@ function ClosetPreview(): JSX.Element {
   return (
     <div
       aria-hidden="true"
-      className={`relative z-10 mx-auto -mt-44 flex max-w-5xl overflow-hidden rounded-[30px] border border-plum/10 bg-white text-left md:-mt-64 ${glowRing}`}
+      className={`relative z-10 mx-auto -mt-44 flex max-w-5xl overflow-hidden rounded-[30px] border border-plum/10 bg-white text-left md:hidden ${glowRing}`}
     >
       <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-plum/10 p-5 md:flex">
         <div>
@@ -175,7 +178,17 @@ function prefersReducedMotion() {
   return window.matchMedia(reducedMotionQuery).matches;
 }
 
-function DemoPreview(): JSX.Element {
+function AutoplayVideo({
+  sources,
+  poster,
+  label,
+  className,
+}: {
+  sources: { src: string; type: string }[];
+  poster: string;
+  label: string;
+  className: string;
+}): JSX.Element {
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     prefersReducedMotion,
@@ -197,32 +210,59 @@ function DemoPreview(): JSX.Element {
     return () => observer.disconnect();
   }, [reducedMotion]);
 
+  if (reducedMotion) {
+    return <img src={poster} alt={label} className={className} />;
+  }
+
+  return (
+    <video
+      ref={video}
+      poster={poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      disablePictureInPicture
+      preload="metadata"
+      aria-label={label}
+      className={className}
+    >
+      {sources.map(({ src, type }) => (
+        <source key={src} src={src} type={type} />
+      ))}
+    </video>
+  );
+}
+
+function HeroDemo(): JSX.Element {
+  return (
+    <div className="relative z-10 mx-auto -mt-64 hidden max-w-5xl rounded-[30px] border border-plum/15 bg-white p-2.5 shadow-xl shadow-plum/20 md:block">
+      <AutoplayVideo
+        sources={[
+          { src: HeroVideoWebm, type: "video/webm" },
+          { src: HeroVideoMp4, type: "video/mp4" },
+        ]}
+        poster={HeroPoster}
+        label="Mothball's closet view: filtering by status, searching, opening an item, and checking activity"
+        className="block aspect-[16/10] w-full rounded-[20px] bg-white object-cover"
+      />
+    </div>
+  );
+}
+
+function DemoPreview(): JSX.Element {
   return (
     <div
       className="flex justify-center rounded-[32px] border border-plum/10 bg-lavender/60 bg-cover bg-center p-7 bg-blend-overlay md:rounded-[40px] md:p-10"
       style={{ backgroundImage: `url(${BgImage})` }}
     >
       <div className="w-full max-w-76 rounded-[34px] border border-plum/15 bg-white p-2.5 shadow-xl shadow-plum/20">
-        {reducedMotion ? (
-          <img
-            src={DemoPoster}
-            alt="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
-            className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover"
-          />
-        ) : (
-          <video
-            ref={video}
-            src={DemoVideo}
-            poster={DemoPoster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
-            className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover"
-          />
-        )}
+        <AutoplayVideo
+          sources={[{ src: DemoVideo, type: "video/mp4" }]}
+          poster={DemoPoster}
+          label="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
+          className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover"
+        />
       </div>
     </div>
   );
@@ -305,6 +345,7 @@ export default function App(): JSX.Element {
       <main>
         <div className="px-4 md:px-6">
           <ClosetPreview />
+          <HeroDemo />
         </div>
 
         <section

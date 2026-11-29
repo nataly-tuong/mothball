@@ -19,6 +19,14 @@ html {
   background-color: #39245f;
 }
 
+img,
+svg,
+video {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 body {
   font-family: "Hanken Grotesk", sans-serif;
   background-color: #fffefc;
