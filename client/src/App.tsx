@@ -202,26 +202,28 @@ function DemoPreview(): JSX.Element {
       className="flex justify-center rounded-[32px] border border-plum/10 bg-lavender/60 bg-cover bg-center p-7 bg-blend-overlay md:rounded-[40px] md:p-10"
       style={{ backgroundImage: `url(${BgImage})` }}
     >
-      {reducedMotion ? (
-        <img
-          src={DemoPoster}
-          alt="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
-          className={`aspect-[390/844] w-full max-w-72 rounded-[34px] bg-white object-cover ${glowRing}`}
-        />
-      ) : (
-        <video
-          ref={video}
-          src={DemoVideo}
-          poster={DemoPoster}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-label="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
-          className={`aspect-[390/844] w-full max-w-72 rounded-[34px] bg-white object-cover ${glowRing}`}
-        />
-      )}
+      <div className="w-full max-w-76 rounded-[34px] border border-plum/15 bg-white p-2.5 shadow-xl shadow-plum/20">
+        {reducedMotion ? (
+          <img
+            src={DemoPoster}
+            alt="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
+            className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover"
+          />
+        ) : (
+          <video
+            ref={video}
+            src={DemoVideo}
+            poster={DemoPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
+            className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover"
+          />
+        )}
+      </div>
     </div>
   );
 }
