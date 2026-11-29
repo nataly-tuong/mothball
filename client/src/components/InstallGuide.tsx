@@ -13,6 +13,7 @@ import {
   PlusSquareIcon,
 } from "@phosphor-icons/react";
 import Modal from "./Modal";
+import MothballSVG from "../assets/favicon.svg";
 import {
   getInstallPrompt,
   getPlatform,
@@ -28,10 +29,10 @@ import {
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-plum text-sm font-bold text-white">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-plum text-sm font-bold text-white">
         {n}
       </span>
-      <span className="pt-0.5 text-sm leading-relaxed text-plum">
+      <span className="pt-1 text-[15px] leading-relaxed text-plum">
         {children}
       </span>
     </li>
@@ -73,7 +74,7 @@ function QrCode({ url }: { url: string }): JSX.Element {
   }, [url]);
 
   return (
-    <div className="grid aspect-square w-52 shrink-0 place-items-center rounded-2xl border border-lavender-gray bg-white p-2">
+    <div className="grid aspect-square w-56 shrink-0 place-items-center rounded-[22px] border border-plum/10 bg-white p-3.5 shadow-[0_0_0_5px_#f7f7f7]">
       {src ? (
         <img
           src={src}
@@ -112,7 +113,8 @@ function InstallSteps({ onDone }: { onDone: () => void }): JSX.Element {
     getInstallPrompt,
     () => null,
   );
-  const [platform] = useState(getPlatform);
+  const [detected] = useState(getPlatform);
+  const [platform, setPlatform] = useState(detected);
   const [standalone] = useState(isStandalone);
   const [installing, setInstalling] = useState(false);
 
@@ -155,19 +157,56 @@ function InstallSteps({ onDone }: { onDone: () => void }): JSX.Element {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm leading-relaxed text-plum/80">
-        Add Mothball to your home screen.
-      </p>
+      <div
+        className={`flex items-center gap-3 ${
+          platform === "desktop" ? "flex-col text-center" : ""
+        }`}
+      >
+        <img src={MothballSVG} alt="" className="w-12 shrink-0" />
+        <p className="font-fredoka text-xl font-medium leading-tight text-plum">
+          Add Mothball to your home screen.
+        </p>
+      </div>
+
+      {detected !== "desktop" && (
+        <div
+          role="tablist"
+          aria-label="Phone type"
+          className="grid grid-cols-2 gap-1 rounded-full bg-lavender p-1 text-sm font-semibold"
+        >
+          {(
+            [
+              ["ios", "iPhone"],
+              ["android", "Android"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={platform === value}
+              onClick={() => setPlatform(value)}
+              className={`rounded-full py-2 transition cursor-pointer ${
+                platform === value
+                  ? "bg-white text-plum shadow-sm"
+                  : "text-plum/65 hover:text-plum"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {platform === "ios" && (
         <>
           {isIosNonSafari() && (
-            <p className="rounded-lg bg-lavender px-3 py-2 text-sm text-plum">
+            <p className="rounded-2xl bg-lavender/60 px-3.5 py-2.5 text-sm text-plum">
               For the best result, open this page in <strong>Safari</strong>{" "}
               first.
             </p>
           )}
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col gap-3.5">
             <Step n={1}>
               Tap the Share button
               <InlineIcon>
@@ -212,10 +251,10 @@ function InstallSteps({ onDone }: { onDone: () => void }): JSX.Element {
         ))}
 
       {platform === "desktop" && (
-        <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:text-left">
+        <div className="flex flex-col items-center gap-4 text-center">
           <QrCode url={appUrl} />
-          <div className="flex flex-col gap-3">
-            <p className="flex items-center gap-2 font-medium text-plum">
+          <div className="flex flex-col items-center gap-2">
+            <p className="flex items-center gap-2 font-semibold text-plum">
               <DeviceMobileIcon size={20} aria-hidden="true" />
               Scan with your phone's camera
             </p>
@@ -234,21 +273,31 @@ function InstallSteps({ onDone }: { onDone: () => void }): JSX.Element {
       )}
 
       {platform === "desktop" && installButton && (
-        <div className="flex flex-col gap-2 border-t border-lavender-gray pt-4">
-          <p className="text-sm text-plum/70">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lavender/50 px-4 py-3">
+          <p className="text-sm font-semibold text-plum">
             Or install it on this computer:
           </p>
-          {installButton}
+          <button
+            type="button"
+            onClick={install}
+            disabled={installing}
+            className="btn-small-primary"
+          >
+            {installing ? "Installing..." : "Install"}
+          </button>
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={onDone}
-        className="self-center text-sm font-medium text-plum/60 cursor-pointer hover:text-plum"
-      >
-        Maybe later
-      </button>
+      <div className="flex flex-col gap-2.5">
+        {platform !== "desktop" && (
+          <button type="button" onClick={onDone} className="btn-primary">
+            Done
+          </button>
+        )}
+        <button type="button" onClick={onDone} className="btn-secondary">
+          Maybe later
+        </button>
+      </div>
     </div>
   );
 }

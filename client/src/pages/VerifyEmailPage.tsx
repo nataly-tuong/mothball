@@ -32,6 +32,7 @@ export default function VerifyEmail(): JSX.Element {
   const [email, setEmail] = useState(knownEmail);
   const [code, setCode] = useState(linkEmail ? linkCode : "");
   const [error, setError] = useState("");
+  const [codeFocused, setCodeFocused] = useState(false);
   const [info, setInfo] = useState("");
   const [submitting, setSubmitting] = useState(() =>
     Boolean(linkEmail && linkCode),
@@ -168,11 +169,9 @@ export default function VerifyEmail(): JSX.Element {
       }}
       className="auth-form items-center"
     >
-      <EnvelopeSimpleIcon
-        className="text-lilac"
-        size={110}
-        aria-hidden="true"
-      />
+      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-lavender text-plum">
+        <EnvelopeSimpleIcon size={28} aria-hidden="true" />
+      </span>
 
       <div className="flex flex-col gap-1 text-center">
         <h2 className="auth-heading">Check your email</h2>
@@ -206,21 +205,41 @@ export default function VerifyEmail(): JSX.Element {
         <label htmlFor="code" className="field-label">
           Verification code
         </label>
-        <input
-          id="code"
-          name="code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          placeholder="------"
-          maxLength={CODE_LENGTH}
-          autoFocus
-          value={code}
-          onChange={handleCodeChange}
-          aria-invalid={error !== ""}
-          disabled={submitting}
-          className="input text-center text-2xl font-semibold tracking-[0.5em]"
-        />
+        <div className="relative">
+          <div aria-hidden="true" className="grid grid-cols-6 gap-2">
+            {Array.from({ length: CODE_LENGTH }, (_, index) => (
+              <span
+                key={index}
+                className={`grid h-14 place-items-center rounded-xl border bg-white font-fredoka text-2xl font-medium text-plum transition ${
+                  codeFocused &&
+                  index === Math.min(code.length, CODE_LENGTH - 1)
+                    ? "border-lilac ring-2 ring-lilac/40"
+                    : error
+                      ? "border-coral"
+                      : "border-lavender-gray"
+                }`}
+              >
+                {code[index] ?? ""}
+              </span>
+            ))}
+          </div>
+          <input
+            id="code"
+            name="code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={CODE_LENGTH}
+            autoFocus
+            value={code}
+            onChange={handleCodeChange}
+            onFocus={() => setCodeFocused(true)}
+            onBlur={() => setCodeFocused(false)}
+            aria-invalid={error !== ""}
+            disabled={submitting}
+            className="absolute inset-0 h-full w-full cursor-text opacity-0"
+          />
+        </div>
       </div>
 
       {error && (

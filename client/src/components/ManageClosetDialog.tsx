@@ -167,27 +167,15 @@ function ManageClosetContent({
       )}
 
       <div className="flex flex-col gap-2">
-        <span className="field-label">Invite people</span>
+        <span className="card-heading text-lg">Invite people</span>
         <p className="muted">
           Share an invite link, or give people the code to enter when they sign
           up or join a closet.
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <code className="rounded-lg bg-lavender px-4 py-2 font-semibold tracking-[0.2em] text-plum select-all">
+          <code className="min-w-40 flex-1 rounded-xl bg-lavender px-4 py-2.5 font-fredoka text-xl tracking-[0.12em] text-plum select-all">
             {formatInviteCode(closet.inviteCode)}
           </code>
-          <button
-            type="button"
-            onClick={shareInvite}
-            className="btn-small-primary"
-          >
-            {copied === "invite" ? (
-              <CheckIcon size={16} weight="bold" aria-hidden="true" />
-            ) : (
-              <ShareNetworkIcon size={16} aria-hidden="true" />
-            )}
-            {copied === "invite" ? "Invite copied" : "Share invite"}
-          </button>
           <button
             type="button"
             onClick={() =>
@@ -202,13 +190,25 @@ function ManageClosetContent({
             )}
             {copied === "code" ? "Copied" : "Copy code"}
           </button>
+          <button
+            type="button"
+            onClick={shareInvite}
+            className="btn-small-primary"
+          >
+            {copied === "invite" ? (
+              <CheckIcon size={16} weight="bold" aria-hidden="true" />
+            ) : (
+              <ShareNetworkIcon size={16} aria-hidden="true" />
+            )}
+            {copied === "invite" ? "Invite copied" : "Share invite"}
+          </button>
         </div>
       </div>
 
       {isOwner && (
         <label className="flex items-center justify-between gap-3 text-sm text-plum">
           <span>
-            <span className="field-label block">Refresh reminder</span>
+            <span className="card-heading block text-lg">Re-list reminder</span>
             <span className="text-plum/60">
               Flag listings that have been up this long.
             </span>
@@ -238,14 +238,22 @@ function ManageClosetContent({
       )}
 
       <div className="flex flex-col gap-2">
-        <span className="field-label">Members ({closet.members.length})</span>
+        <span className="card-heading text-lg">
+          Members ({closet.members.length})
+        </span>
         <ul className="flex flex-col gap-2">
           {closet.members.map((member) => (
             <li
               key={member.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-lavender-gray px-4 py-2.5"
+              className="flex items-center justify-between gap-3 rounded-xl border border-plum/10 px-3 py-2.5"
             >
-              <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lilac text-xs font-bold uppercase text-white"
+                >
+                  {member.name.slice(0, 1)}
+                </span>
                 <span className="truncate font-medium text-plum">
                   {member.name}
                   {member.id === currentUserId && (

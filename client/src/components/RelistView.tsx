@@ -47,7 +47,7 @@ function RelistRow({
   }
 
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-lavender-gray bg-white p-3 sm:flex-row sm:items-center">
+    <li className="flex flex-col gap-3 rounded-[18px] border border-plum/10 bg-white p-3 sm:flex-row sm:items-center">
       <button
         type="button"
         onClick={() => onView(item)}
@@ -61,7 +61,7 @@ function RelistRow({
         <div className="min-w-0">
           <p className="truncate font-semibold text-plum">{item.name}</p>
           <p
-            className={`text-sm ${stale ? "font-medium text-coral" : "text-plum/60"}`}
+            className={`text-sm font-semibold ${stale ? "text-orange-800" : "text-plum/60"}`}
           >
             Listed {days} {days === 1 ? "day" : "days"} ago
           </p>
@@ -114,19 +114,19 @@ export default function RelistView({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 rounded-2xl bg-lavender/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm leading-relaxed text-plum">
+      <div className="flex flex-col gap-3">
+        <p className="muted">
           Older listings get buried. Refresh anything listed for{" "}
-          <strong>{staleDays}+ days</strong> (edit or re-upload it), then mark
-          it relisted here.
+          <strong className="text-plum">{staleDays}+ days</strong> (edit or
+          re-upload it), then mark it relisted here.
         </p>
         {isOwner && (
-          <label className="flex shrink-0 items-center gap-2 text-sm text-plum">
+          <label className="flex items-center justify-between gap-2 rounded-2xl bg-lavender/50 px-4 py-2.5 text-sm font-semibold text-plum">
             Remind after
             <select
               value={staleDays}
               onChange={(e) => onChangeStaleDays(Number(e.target.value))}
-              className="cursor-pointer rounded-full border border-lavender-gray bg-white px-3 py-1 text-plum focus-visible:outline-2 focus-visible:outline-lilac"
+              className="cursor-pointer rounded-full border border-lavender-gray bg-white px-3 py-1.5 font-semibold text-plum focus-visible:outline-2 focus-visible:outline-lilac"
             >
               {STALE_DAY_OPTIONS.map((days) => (
                 <option key={days} value={days}>
@@ -155,7 +155,7 @@ export default function RelistView({
         <>
           {stale.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-coral">
+              <h3 className="text-sm font-bold text-plum">
                 Needs a refresh ({stale.length})
               </h3>
               <ul className="flex flex-col gap-2">
@@ -174,7 +174,7 @@ export default function RelistView({
           )}
           {dueSoon.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-plum/50">
+              <h3 className="text-sm font-bold text-plum/70">
                 Due this week ({dueSoon.length})
               </h3>
               <ul className="flex flex-col gap-2">

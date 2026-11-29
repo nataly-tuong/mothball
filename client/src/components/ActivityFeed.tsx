@@ -276,9 +276,7 @@ export default function ActivityFeed({
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
         <section key={group.label} aria-label={group.label}>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-plum/50">
-            {group.label}
-          </h3>
+          <h3 className="mb-1 text-xs font-bold text-plum/55">{group.label}</h3>
           <ol className="flex flex-col">
             {group.entries.map((activity) => {
               const { Icon, tone } =
@@ -298,20 +296,22 @@ export default function ActivityFeed({
                   className="flex items-start gap-3 border-b border-lavender-gray/60 py-3 last:border-0"
                 >
                   <span
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${tone}`}
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tone}`}
                   >
                     <Icon size={18} weight="bold" aria-hidden="true" />
                   </span>
-                  <p className="min-w-0 flex-1 pt-1.5 text-sm leading-snug text-ink">
-                    {describe(activity)}
-                  </p>
-                  <time
-                    dateTime={activity.createdAt}
-                    title={date.toLocaleString()}
-                    className="shrink-0 pt-1.5 text-xs text-plum/50"
-                  >
-                    {relativeTime(date)}
-                  </time>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm leading-snug text-ink">
+                      {describe(activity)}
+                    </p>
+                    <time
+                      dateTime={activity.createdAt}
+                      title={date.toLocaleString()}
+                      className="mt-0.5 block text-xs text-plum/60"
+                    >
+                      {relativeTime(date)}
+                    </time>
+                  </div>
                 </li>
               );
             })}

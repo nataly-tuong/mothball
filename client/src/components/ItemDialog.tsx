@@ -337,7 +337,7 @@ function ItemForm({
               {tiles.map((tile, index) => (
                 <li
                   key={tile.key}
-                  className="group relative aspect-square overflow-hidden rounded-xl border border-lavender-gray bg-lavender"
+                  className="group relative aspect-square overflow-hidden rounded-[14px] border border-plum/10 bg-lavender"
                 >
                   <img
                     src={tile.preview}
@@ -350,7 +350,7 @@ function ItemForm({
                     </span>
                   )}
                   {index === 0 && (
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-plum px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-plum px-2.5 py-0.5 text-[11px] font-semibold text-white">
                       Cover
                     </span>
                   )}
@@ -388,7 +388,7 @@ function ItemForm({
                   <button
                     type="button"
                     onClick={() => fileInput.current?.click()}
-                    className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-lilac/60 bg-lavender/50 text-xs font-medium text-plum/70 transition cursor-pointer hover:bg-lavender focus-visible:outline-2 focus-visible:outline-lilac"
+                    className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-[14px] border-[1.5px] border-dashed border-lavender-gray bg-lavender/40 text-xs font-medium text-plum/70 transition cursor-pointer hover:bg-lavender focus-visible:outline-2 focus-visible:outline-lilac"
                   >
                     <CameraIcon size={24} aria-hidden="true" />
                     Add photos
@@ -473,6 +473,18 @@ function ItemForm({
           spellCheck={false}
           className="input"
         />
+        {hashtags.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {hashtags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-full bg-lilac/20 px-2.5 py-0.5 text-xs font-semibold text-plum"
+              >
+                #{tag}
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="text-xs text-plum/60">
           Added to the end of the description when you copy it.
         </p>
@@ -709,7 +721,7 @@ function ItemForm({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-wrap items-center justify-between gap-3 border-t border-lavender-gray/70 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-8 sm:-mb-8 sm:px-8 sm:py-4">
         {item ? (
           <button
             type="button"

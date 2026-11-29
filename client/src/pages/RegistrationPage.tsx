@@ -1,5 +1,6 @@
 import type { SubmitEvent, JSX } from "react";
 import { FcGoogle } from "react-icons/fc";
+import { CheckIcon } from "@phosphor-icons/react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -198,7 +199,7 @@ export default function RegistrationPage(): JSX.Element {
 
   return (
     <form onSubmit={handleSubmit} className="auth-form">
-      <h2 className="auth-heading">Sign Up</h2>
+      <h2 className="auth-heading">Create your account</h2>
 
       <div className="field">
         <label htmlFor="name" className="field-label">
@@ -252,10 +253,18 @@ export default function RegistrationPage(): JSX.Element {
         </div>
 
         {password.length > 0 && (
-          <div className="flex flex-col gap-2 rounded-lg border border-plum/10 bg-plum/3 px-3 py-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-plum/70">Password strength</span>
-
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex flex-1 gap-1">
+                {passwordChecks.map((check, index) => (
+                  <div
+                    key={check.label}
+                    className={`h-1.5 flex-1 rounded-full transition-colors duration-200 ${
+                      index < strength ? strengthBar : "bg-plum/10"
+                    }`}
+                  />
+                ))}
+              </div>
               <span
                 className={`text-xs font-semibold ${strengthText}`}
                 aria-live="polite"
@@ -264,33 +273,24 @@ export default function RegistrationPage(): JSX.Element {
               </span>
             </div>
 
-            <div className="flex gap-1">
-              {passwordChecks.map((check, index) => (
-                <div
-                  key={check.label}
-                  className={`h-1 flex-1 rounded-full transition-colors duration-200 ${
-                    index < strength ? strengthBar : "bg-plum/10"
-                  }`}
-                />
-              ))}
-            </div>
-
             <ul className="grid grid-cols-2 gap-x-3 gap-y-1">
               {passwordChecks.map((check) => (
                 <li
                   key={check.label}
                   className="flex items-center gap-1.5 text-xs"
                 >
-                  <span
+                  <CheckIcon
+                    size={14}
+                    weight="bold"
                     aria-hidden="true"
-                    className={`w-3.5 shrink-0 text-center ${
-                      check.valid ? "text-green-600" : "text-plum/40"
+                    className={`shrink-0 ${
+                      check.valid ? "text-green-700" : "text-plum/30"
                     }`}
-                  >
-                    {check.valid ? "✓" : "○"}
-                  </span>
+                  />
 
-                  <span className={check.valid ? "text-plum" : "text-plum/50"}>
+                  <span
+                    className={check.valid ? "text-green-700" : "text-plum/50"}
+                  >
                     {check.label}
                   </span>
                 </li>
@@ -339,8 +339,17 @@ export default function RegistrationPage(): JSX.Element {
         />
         <p
           id="invite-help"
-          className={`text-xs ${inviteError ? "text-coral" : "text-plum/60"}`}
+          className={`flex items-center gap-1.5 text-xs ${
+            inviteError
+              ? "text-coral"
+              : inviteName
+                ? "font-medium text-green-700"
+                : "text-plum/60"
+          }`}
         >
+          {!inviteError && inviteName && (
+            <CheckIcon size={14} weight="bold" aria-hidden="true" />
+          )}
           {inviteError ||
             (inviteName
               ? `You'll join ${inviteName} after you verify your email.`
@@ -355,7 +364,7 @@ export default function RegistrationPage(): JSX.Element {
       )}
 
       <button type="submit" disabled={loading} className="btn-primary mt-1">
-        {loading ? "Creating account..." : "Register"}
+        {loading ? "Creating account..." : "Create account"}
       </button>
 
       <p className="text-center text-xs text-plum/60">
