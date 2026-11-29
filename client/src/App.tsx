@@ -236,7 +236,7 @@ function AutoplayVideo({
 
 function HeroDemo(): JSX.Element {
   return (
-    <div className="relative z-10 mx-auto -mt-64 hidden max-w-5xl rounded-[30px] border border-plum/15 bg-white p-2.5 shadow-xl shadow-plum/20 md:block">
+    <div className="relative z-10 mx-auto -mt-64 hidden max-w-5xl md:block">
       <AutoplayVideo
         sources={[
           { src: HeroVideoWebm, type: "video/webm" },
@@ -244,7 +244,7 @@ function HeroDemo(): JSX.Element {
         ]}
         poster={HeroPoster}
         label="Mothball's closet view: filtering by status, searching, opening an item, and checking activity"
-        className="block aspect-[16/10] w-full rounded-[20px] bg-white object-cover"
+        className="block aspect-[16/10] w-full rounded-2xl bg-white object-cover shadow-[0_30px_80px_-20px_rgba(57,36,95,0.45)] ring-1 ring-plum/10"
       />
     </div>
   );
@@ -256,12 +256,12 @@ function DemoPreview(): JSX.Element {
       className="flex justify-center rounded-[32px] border border-plum/10 bg-lavender/60 bg-cover bg-center p-7 bg-blend-overlay md:rounded-[40px] md:p-10"
       style={{ backgroundImage: `url(${BgImage})` }}
     >
-      <div className="w-full max-w-76 rounded-[34px] border border-plum/15 bg-white p-2.5 shadow-xl shadow-plum/20">
+      <div className="w-full max-w-72">
         <AutoplayVideo
           sources={[{ src: DemoVideo, type: "video/mp4" }]}
           poster={DemoPoster}
           label="Mothball on a phone: filtering the closet by status, opening an item, and checking activity"
-          className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover"
+          className="block aspect-[390/844] w-full rounded-[24px] bg-white object-cover shadow-[0_24px_60px_-16px_rgba(57,36,95,0.45)] ring-1 ring-plum/10"
         />
       </div>
     </div>
