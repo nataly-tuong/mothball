@@ -15,14 +15,18 @@ const {
   MAIL_FROM_NAME,
 } = process.env;
 
-type MailTransport = "gmail" | "brevo" | "smtp";
+type MailTransport = "gmail" | "brevo" | "smtp" | "console";
 
 const transport: MailTransport =
   GMAIL_REFRESH_TOKEN && GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
     ? "gmail"
     : BREVO_API_KEY
       ? "brevo"
-      : "smtp";
+      : SMTP_USER && SMTP_PASS
+        ? "smtp"
+        : process.env.NODE_ENV === "production"
+          ? "smtp"
+          : "console";
 
 if (transport === "smtp" && (!SMTP_USER || !SMTP_PASS)) {
   throw new Error(
@@ -33,7 +37,7 @@ if (transport === "smtp" && (!SMTP_USER || !SMTP_PASS)) {
 const fromEmail = MAIL_FROM_EMAIL ?? SMTP_USER ?? "";
 const fromName = MAIL_FROM_NAME ?? "Mothball";
 
-if (transport !== "smtp" && !fromEmail) {
+if ((transport === "gmail" || transport === "brevo") && !fromEmail) {
   throw new Error("Set MAIL_FROM_EMAIL to the address emails are sent from");
 }
 
@@ -162,6 +166,11 @@ export async function sendMail(to: string, subject: string, html: string) {
 
   if (transport === "brevo") {
     await sendWithBrevo(to, subject, html);
+    return;
+  }
+
+  if (transport === "console") {
+    console.log(`Email to ${to}: "${subject}"\n${stripHtml(html)}`);
     return;
   }
 
